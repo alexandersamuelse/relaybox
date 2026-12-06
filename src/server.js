@@ -1,5 +1,6 @@
 require('dotenv').config({ quiet: true });
 const path = require('path');
+const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
 const cookieSession = require('cookie-session');
@@ -21,7 +22,19 @@ app.post('/billing/webhook', express.raw({ type: 'application/json' }), require(
 
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(express.json({ limit: '100kb' }));
-app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '1h' }));
+// Fingerprint assets so browsers fetch the new file right after every deploy.
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const assetCache = {};
+const asset = (p) => {
+  if (!(p in assetCache)) {
+    try { assetCache[p] = p + '?v=' + crypto.createHash('sha1').update(fs.readFileSync(path.join(PUBLIC_DIR, p))).digest('hex').slice(0, 10); }
+    catch { assetCache[p] = p; }
+  }
+  return assetCache[p];
+};
+app.use(express.static(PUBLIC_DIR, {
+  setHeaders: (res, file, stat) => res.setHeader('Cache-Control', 'public, max-age=' + (res.req.query.v ? 31536000 + ', immutable' : 0)),
+}));
 app.use(cookieSession({
   name: 'rb_session', keys: [SECRET], maxAge: 30 * 86400000,
   sameSite: 'lax', httpOnly: true, secure: process.env.NODE_ENV === 'production',
@@ -36,7 +49,7 @@ app.use((req, res, next) => {
   if (req.session && !req.session.csrf) req.session.csrf = crypto.randomBytes(16).toString('hex');
   Object.assign(res.locals, {
     user: req.user, csrf: req.session?.csrf, path: req.path, PLANS, TRIAL_DAYS, TYPES,
-    flash: req.session?.flash || null, title: 'Relaybox', SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || '',
+    flash: req.session?.flash || null, title: 'Relaybox', asset, SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || '',
     fmtDate: (ts, tz) => (ts ? new Date(ts).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz || req.user?.timezone || 'UTC' }) : '—'),
   });
   if (req.session) delete req.session.flash;

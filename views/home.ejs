@@ -56,9 +56,9 @@
     </div>
     <figure class="film">
       <button type="button" class="film-sound" id="film-sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Turn sound on</span></button>
-      <video id="film-video" src="/media/relaybox-film.mp4" poster="/media/relaybox-film-poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Product video with narration: Relaybox replies to a customer email at 23:41 and logs the reply"></video>
+      <video id="film-video" src="<%= asset('/media/relaybox-film.mp4') %>" poster="<%= asset('/media/relaybox-film-poster.jpg') %>" muted loop playsinline controls preload="metadata" aria-label="Product video with narration: Relaybox replies to a customer email at 23:41 and logs the reply"></video>
     </figure>
-    <p class="film-credit">Narration voice based on Hi-Fi TTS speaker 6097 (LibriVox), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+    <p class="film-credit">Narration voice based on speaker p360 of the CSTR VCTK Corpus (University of Edinburgh), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Music composed for this film.</p>
   </div>
 </section>
 

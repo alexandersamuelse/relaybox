@@ -5,12 +5,6 @@
   </div>
 </footer>
 <script>
-  // Close the mobile menu after tapping outside it, pressing Escape, or following an in-page link.
-  document.querySelectorAll('.nav-menu').forEach(function (m) {
-    document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
-    m.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { m.open = false; }); });
-  });
   // Copy buttons and click-to-insert template variables.
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {

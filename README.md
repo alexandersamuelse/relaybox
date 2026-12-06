@@ -95,9 +95,15 @@ Then copy the render to `public/media/relaybox-film.mp4`, raising the sound to n
 ffmpeg -i video/renders/relaybox-film.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 160k -movflags +faststart public/media/relaybox-film.mp4
 ```
 
-The narration is four lines in `video/assets/voice/` (`vo1.wav` to `vo4.wav`), made with [Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT licence), an open-source voice model that sounds human rather than robotic. The deep male narrator voice is cloned from speaker 6097 of the [Hi-Fi TTS](https://www.openslr.org/109/) dataset (a LibriVox volunteer reading; CC BY 4.0). Chatterbox adds an inaudible watermark to its audio.
+### Sound
 
-To change a line, on a computer with Python 3.11 or later:
+The film has three audio layers, all in `video/index.html`:
+
+- **Voiceover**: four conversational lines in `video/assets/voice/` (`vo1.wav` to `vo4.wav`), made with [Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT licence), an open-source voice model that sounds human rather than robotic. The voice is cloned from speaker p360 of the [CSTR VCTK Corpus](https://datashare.ed.ac.uk/handle/10283/3443) (University of Edinburgh; CC BY 4.0), a young American male voice, delivered in a relaxed, conversational style like most product videos. Chatterbox adds an inaudible watermark to its audio.
+- **Music**: `video/assets/music/bed.wav`, an original 16-second track composed in code for this film (120 BPM, A minor to C major), so there are no licence restrictions. It is already lowered under the voice.
+- **Sound effects**: `video/assets/sfx/`, from Pixabay under the Pixabay Content License (free for commercial use, see `CREDITS.md` there), timed to the animation: message ping, rule ticks, reply pop, sent chime, scene whooshes and a logo sparkle.
+
+To change a voice line, on a computer with Python 3.11 or later:
 
 ```bash
 pip install chatterbox-tts
@@ -107,11 +113,11 @@ pip install chatterbox-tts
 import torchaudio as ta
 from chatterbox.tts import ChatterboxTTS
 m = ChatterboxTTS.from_pretrained(device="cpu")  # or "cuda"
-wav = m.generate("Your new line.", audio_prompt_path="reference.wav", exaggeration=0.55, cfg_weight=0.45)
+wav = m.generate("Your new line.", audio_prompt_path="reference.wav", exaggeration=0.7, cfg_weight=0.4)
 ta.save("video/assets/voice/vo1.wav", wav, m.sr)
 ```
 
-`reference.wav` is about 12 seconds of the voice you want. Trim the silence from the new file, set the clip's `data-duration` in `video/index.html` to the new length, and re-render. For a paid studio voice, ElevenLabs ("Adam" or "Brian") is the most widely used option. `DO_NOT_TRACK=1` turns off HyperFrames' usage reporting.
+`reference.wav` is about 12 seconds of the voice you want. Trim the silence from the new file, set the clip's `data-duration` in `video/index.html` to the new length, and re-render. For a paid studio voice, ElevenLabs is the most widely used option. `DO_NOT_TRACK=1` turns off HyperFrames' usage reporting.
 
 ## Claude Code skills in this project
 

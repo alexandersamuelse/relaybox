@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"company","type":"string","label":"Business name","default":"Northside Builders"},{"id":"cta","type":"string","label":"Call to action","default":"Start your free trial"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0a1430; }
+      #ground { position: absolute; inset: 0; background: #0a1430; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16.4" data-width="1920" data-height="1080">
+      <div id="ground"></div>
+      <div id="inbox" data-composition-id="inbox" data-composition-src="compositions/inbox.html" data-start="0" data-duration="3.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="relay" data-composition-id="relay" data-composition-src="compositions/relay.html" data-start="3.8" data-duration="4.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="proof" data-composition-id="proof" data-composition-src="compositions/proof.html" data-start="8.4" data-duration="3.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="12.2" data-duration="4.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <!-- Voiceover: Kokoro "Michael" (am_michael), one line per scene -->
+      <audio id="vo1" class="clip" src="assets/voice/vo1.wav" data-start="0.15" data-duration="3.54" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo2" class="clip" src="assets/voice/vo2.wav" data-start="3.95" data-duration="3.95" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo3" class="clip" src="assets/voice/vo3.wav" data-start="8.5" data-duration="3.63" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo4" class="clip" src="assets/voice/vo4.wav" data-start="12.4" data-duration="3.63" data-track-index="2" data-volume="1"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+<% if (flash) { %><div class="alert <%= flash.type %>"><%= flash.text %></div><% } %>
+<% if (typeof errors !== 'undefined' && errors.length) { %>
+  <div class="alert error"><% if (errors.length === 1) { %><%= errors[0] %><% } else { %><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul><% } %></div>
+<% } %>

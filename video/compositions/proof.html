@@ -1,0 +1,61 @@
+<template>
+  <style>
+    @font-face { font-family: "Unbounded"; src: url("assets/fonts/unbounded-600.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Instrument Sans"; src: url("assets/fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Instrument Sans", sans-serif; color: #eaf0ff;
+      background: radial-gradient(1100px 600px at 80% -10%, rgba(87,227,216,.12), transparent 60%), radial-gradient(900px 600px at 0% 0%, rgba(141,162,255,.14), transparent 60%), #0a1430; }
+    .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(141,162,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(141,162,255,.07) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 50% 30%, #000, transparent 75%); }
+    .title { position: absolute; left: 0; right: 0; text-align: center; font-family: "Unbounded", sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+    .title span { display: inline-block; margin: 0 0.14em; }
+    .card { position: absolute; background: #0d1938; border: 1.5px solid rgba(141,162,255,.22); border-radius: 22px; padding: 26px 30px; }
+    .k { display: flex; justify-content: space-between; color: #8b99c2; font-size: 26px; margin-bottom: 8px; }
+    .t { font-weight: 600; font-size: 34px; line-height: 1.25; }
+    .d { color: #9aa8cc; font-size: 28px; line-height: 1.4; margin-top: 6px; }
+    #pr-title { top: 64px; font-size: 56px; }
+    #pr-app { position: absolute; left: 160px; top: 190px; width: 1600px; height: 820px; border-radius: 28px; border: 1.5px solid rgba(141,162,255,.2); background: rgba(16,29,66,.85); padding: 44px 52px; overflow: hidden; }
+    #pr-co { font-family: "Unbounded", sans-serif; font-size: 44px; margin-bottom: 30px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 34px; }
+    .stat { border: 1.5px solid rgba(141,162,255,.18); border-radius: 20px; padding: 22px 26px; background: #0d1938; }
+    .stat .l { color: #9aa8cc; font-size: 26px; }
+    .stat .v { font-family: "Unbounded", sans-serif; font-size: 52px; margin-top: 8px; display: flex; align-items: baseline; gap: 12px; }
+    .stat .v small { font-family: "Instrument Sans", sans-serif; font-size: 28px; color: #9aa8cc; }
+    .roll { display: inline-block; height: 62px; overflow: hidden; vertical-align: bottom; }
+    .roll div { line-height: 62px; }
+    #pr-rows { position: relative; border: 1.5px solid rgba(141,162,255,.18); border-radius: 20px; height: 380px; overflow: hidden; background: #0d1938; }
+    .row { position: absolute; left: 0; right: 0; height: 92px; display: grid; grid-template-columns: 200px 140px 1fr; align-items: center; gap: 20px; padding: 0 28px; border-bottom: 1.5px solid rgba(141,162,255,.14); font-size: 27px; }
+    .row .w { color: #8b99c2; }
+    .badge { justify-self: start; font-size: 24px; font-weight: 600; color: #5ee0a0; background: rgba(94,224,160,.13); border: 1.5px solid rgba(94,224,160,.3); border-radius: 999px; padding: 4px 16px; }
+    #pr-new { background: rgba(87,227,216,.10); }
+  </style>
+  <div id="root" data-composition-id="proof" data-width="1920" data-height="1080">
+    <div class="grid"></div>
+    <h2 id="pr-title" class="title"><span>Every</span><span>reply,</span><span>logged.</span></h2>
+    <div id="pr-app">
+      <div id="pr-co" data-var-text="company">Northside Builders</div>
+      <div class="stats">
+        <div class="stat"><div class="l">Active automations</div><div class="v">3 <small>/ 15</small></div></div>
+        <div class="stat"><div class="l">Emails automated this month</div><div class="v"><span class="roll" data-layout-allow-overflow><div id="pr-num"><div>109</div><div>110</div></div></span><small>/ 5,000</small></div></div>
+        <div class="stat"><div class="l">Plan</div><div class="v">Growth <small>active</small></div></div>
+      </div>
+      <div id="pr-rows" data-layout-allow-overflow>
+        <div class="row" id="pr-new" style="top:0"><span class="w">23:41</span><span class="badge">Sent</span><span>Replied to jamie@example.com, matched keyword “quote”</span></div>
+        <div class="row pr-old" style="top:0"><span class="w">22:08</span><span class="badge">Sent</span><span>Auto-response sent to tom.becker@example.com</span></div>
+        <div class="row pr-old" style="top:92px"><span class="w">22:08</span><span class="badge">Sent</span><span>Team notified at team@northside.example</span></div>
+        <div class="row pr-old" style="top:184px"><span class="w">19:30</span><span class="badge">Sent</span><span>Replied to dev.patel@example.com, matched keyword “pricing”</span></div>
+        <div class="row pr-old" style="top:276px"><span class="w">17:12</span><span class="badge">Sent</span><span>Auto-response sent to lena.ito@example.com</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pr-app", { x: 320, opacity: 0, filter: "blur(16px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, 0);
+    tl.fromTo("#pr-title span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power4.out" }, 0.3);
+    // The new reply drops into the top of the log; older rows make room.
+    tl.fromTo("#pr-new", { opacity: 0, y: -40, filter: "blur(6px)" }, { opacity: 0, y: -40, filter: "blur(6px)", duration: 0.01 }, 0);
+    tl.fromTo(".pr-old", { y: 0 }, { y: 92, duration: 0.45, ease: "power3.inOut" }, 1.0);
+    tl.to("#pr-new", { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 1.2);
+    tl.fromTo("#pr-num", { y: 0 }, { y: -62, duration: 0.3, ease: "power3.out" }, 1.3);
+    tl.to("#root > *:not(.grid)", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 3.55);
+    window.__timelines["proof"] = tl;
+  </script>
+</template>

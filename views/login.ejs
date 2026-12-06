@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<main class="wrap">
+  <div class="auth card">
+    <h2>Welcome back</h2>
+    <%- include('partials/flash') %>
+    <form method="post" action="/login">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required value="<%= values.email || '' %>" autocomplete="email"></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+      <div class="field"><button class="btn block lg" type="submit">Log in</button></div>
+    </form>
+    <p class="center small muted" style="margin-top:16px">New to Relaybox? <a href="/signup">Start a free trial</a></p>
+  </div>
+</main>
+<%- include('partials/foot') %>

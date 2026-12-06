@@ -1,0 +1,29 @@
+# Render Blueprint: one click sets up the Relaybox web service.
+# Render dashboard > New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: relaybox
+    runtime: node
+    plan: starter          # a persistent disk needs a paid plan; the free plan would lose all accounts on every update
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true       # every push to GitHub updates the live site
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/relaybox.db
+      - key: POLL_INTERVAL_SECONDS
+        value: "60"
+      # Optional, add in the Render dashboard when ready:
+      # STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_STARTER, STRIPE_PRICE_GROWTH, STRIPE_PRICE_SCALE
+      # SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM
+    disk:
+      name: relaybox-data
+      mountPath: /var/data
+      sizeGB: 1

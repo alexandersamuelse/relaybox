@@ -1,0 +1,126 @@
+<%- include('../partials/head') %>
+<% var c = a.cfg; var isEdit = !!a.id; %>
+<main class="wrap app-main">
+  <div class="app-head">
+    <a href="<%= isEdit ? '/app/automations/' + a.id : '/app/automations/new' %>" class="small">← Back</a>
+    <h1 style="margin-top:8px"><%= isEdit ? 'Edit automation' : 'New ' + TYPES[type].name.toLowerCase() %></h1>
+  </div>
+  <div class="layout2" style="margin-top:24px">
+  <div class="card">
+    <%- include('../partials/flash') %>
+    <form method="post" action="<%= isEdit ? '/app/automations/' + a.id : '/app/automations' %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="type" value="<%= type %>">
+      <div class="form-section">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" value="<%= a.name %>" required maxlength="120"><div class="hint">Only you see this.</div></div>
+      </div>
+
+      <% if (type === 'auto_reply') { %>
+        <div class="form-section">
+          <h3>Which emails get a reply?</h3>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="match" value="all" <%= c.match !== 'keywords' ? 'checked' : '' %>><span>Every new email<br><span class="hint">Great for acknowledgements and out-of-office replies.</span></span></label>
+            <label class="choice"><input type="radio" name="match" value="keywords" <%= c.match === 'keywords' ? 'checked' : '' %>><span>Only emails containing certain words<br><span class="hint">For example pricing, booking or refund questions.</span></span></label>
+          </div>
+          <div data-toggle-for="match" data-toggle-value="keywords" style="margin-top:16px">
+            <div class="field"><label for="keywords">Keywords</label><input id="keywords" name="keywords" type="text" value="<%= c.keywords || '' %>" placeholder="price, quote, cost"><div class="hint">Separate with commas. Matching ignores upper/lower case.</div></div>
+            <div class="field"><label for="match_in">Look for them in</label>
+              <select id="match_in" name="match_in">
+                <option value="both" <%= c.match_in === 'both' || !c.match_in ? 'selected' : '' %>>Subject and message</option>
+                <option value="subject" <%= c.match_in === 'subject' ? 'selected' : '' %>>Subject only</option>
+                <option value="body" <%= c.match_in === 'body' ? 'selected' : '' %>>Message only</option>
+              </select></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h3>When?</h3>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="when" value="always" <%= c.when !== 'outside_hours' ? 'checked' : '' %>><span>Any time</span></label>
+            <label class="choice"><input type="radio" name="when" value="outside_hours" <%= c.when === 'outside_hours' ? 'checked' : '' %>><span>Only outside business hours <span class="hint">(<%= user.timezone %>)</span></span></label>
+          </div>
+          <% var h = c.hours || { start: '09:00', end: '17:00', days: [1,2,3,4,5] }; %>
+          <div data-toggle-for="when" data-toggle-value="outside_hours" style="margin-top:16px">
+            <div class="fields2">
+              <div><label for="hours_start">Open from</label><input id="hours_start" type="time" name="hours_start" value="<%= h.start %>"></div>
+              <div><label for="hours_end">Until</label><input id="hours_end" type="time" name="hours_end" value="<%= h.end %>"></div>
+            </div>
+            <div class="field"><label>Open on</label>
+              <div class="days"><% ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function (d, i) { %><label><input type="checkbox" name="days" value="<%= i %>" <%= h.days.includes(i) ? 'checked' : '' %>><%= d %></label><% }) %></div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:18px"><label for="cooldown_hours">Reply to the same person at most once every</label>
+            <select id="cooldown_hours" name="cooldown_hours">
+              <% [[0,'No limit'],[1,'1 hour'],[12,'12 hours'],[24,'24 hours'],[72,'3 days'],[168,'7 days']].forEach(function (o) { %>
+                <option value="<%= o[0] %>" <%= Number(c.cooldown_hours) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+            </select></div>
+        </div>
+        <div class="form-section">
+          <h3>The reply</h3>
+          <div class="field"><label for="reply_subject">Subject</label><input id="reply_subject" name="reply_subject" type="text" value="<%= c.reply_subject %>"></div>
+          <div class="field"><label for="reply_body">Message</label><textarea id="reply_body" name="reply_body" rows="9"><%= c.reply_body %></textarea>
+            <div class="vars" data-target="reply_body"><code>{{first_name}}</code><code>{{sender_name}}</code><code>{{sender_email}}</code><code>{{subject}}</code><code>{{company}}</code><code>{{date}}</code></div>
+            <div class="hint">Click a variable to insert it. It's replaced with the sender's details.</div></div>
+        </div>
+
+      <% } else if (type === 'form_responder') { %>
+        <div class="form-section">
+          <h3>The confirmation email</h3>
+          <div class="field"><label for="email_field">Name of your form's email field</label><input id="email_field" name="email_field" type="text" value="<%= c.email_field %>"><div class="hint">The <code>name</code> attribute of the email input, usually <code>email</code>.</div></div>
+          <div class="field"><label for="reply_subject">Subject</label><input id="reply_subject" name="reply_subject" type="text" value="<%= c.reply_subject %>"></div>
+          <div class="field"><label for="reply_body">Message</label><textarea id="reply_body" name="reply_body" rows="9"><%= c.reply_body %></textarea>
+            <div class="vars" data-target="reply_body"><code>{{first_name}}</code><code>{{name}}</code><code>{{email}}</code><code>{{message}}</code><code>{{company}}</code></div>
+            <div class="hint">Any field from your form works: a field named <code>phone</code> becomes <code>{{phone}}</code>.</div></div>
+        </div>
+        <div class="form-section">
+          <h3>Extras</h3>
+          <div class="field"><label for="notify_email">Notify my team at <span class="hint">(optional)</span></label><input id="notify_email" name="notify_email" type="email" value="<%= c.notify_email %>" placeholder="team@yourbusiness.com"><div class="hint">Receives every submission with all fields.</div></div>
+          <div class="field"><label for="redirect_url">Send visitors to this page after submitting <span class="hint">(optional)</span></label><input id="redirect_url" name="redirect_url" type="url" value="<%= c.redirect_url %>" placeholder="https://yourbusiness.com/thank-you"></div>
+        </div>
+
+      <% } else if (type === 'scheduled_email') { %>
+        <div class="form-section">
+          <h3>Schedule <span class="hint">(<%= user.timezone %>)</span></h3>
+          <div class="fields2">
+            <div><label for="frequency">Repeat</label>
+              <select id="frequency" name="frequency">
+                <% [['daily','Every day'],['weekdays','Every weekday (Mon–Fri)'],['weekly','Every week'],['monthly','Every month']].forEach(function (o) { %>
+                  <option value="<%= o[0] %>" <%= c.frequency === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+              </select></div>
+            <div><label for="time">At</label><input id="time" type="time" name="time" value="<%= c.time %>"></div>
+          </div>
+          <div class="field" data-show-when="#frequency" data-values="weekly"><label for="weekday">On</label>
+            <select id="weekday" name="weekday"><% ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach(function (d, i) { %><option value="<%= i %>" <%= Number(c.weekday) === i ? 'selected' : '' %>><%= d %></option><% }) %></select></div>
+          <div class="field" data-show-when="#frequency" data-values="monthly"><label for="monthday">On day</label>
+            <input id="monthday" type="number" min="1" max="31" name="monthday" value="<%= c.monthday %>"><div class="hint">In shorter months, days 29–31 send on the last day.</div></div>
+        </div>
+        <div class="form-section">
+          <h3>The email</h3>
+          <div class="field"><label for="recipients">Recipients</label><textarea id="recipients" name="recipients" rows="3" style="min-height:80px" placeholder="anna@client.com, team@yourbusiness.com"><%= c.recipients %></textarea><div class="hint">Separate with commas or new lines. Each recipient gets their own copy.</div></div>
+          <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" type="text" value="<%= c.subject %>"></div>
+          <div class="field"><label for="body">Message</label><textarea id="body" name="body" rows="9"><%= c.body %></textarea>
+            <div class="vars" data-target="body"><code>{{company}}</code><code>{{date}}</code><code>{{recipient_email}}</code></div></div>
+        </div>
+      <% } %>
+
+      <div class="row" style="margin-top:8px"><button class="btn lg" type="submit"><%= isEdit ? 'Save changes' : 'Save and switch on' %></button><a class="btn ghost" href="<%= isEdit ? '/app/automations/' + a.id : '/app' %>">Cancel</a></div>
+    </form>
+  </div>
+  <aside class="stack">
+    <div class="card flat">
+      <div class="row" style="margin-bottom:10px"><div class="type-icon"><%- TYPES[type].icon %></div><h3 style="margin:0"><%= TYPES[type].name %></h3></div>
+      <p class="muted small"><%= TYPES[type].short %></p>
+      <% if (type === 'auto_reply') { %>
+        <p class="small" style="margin:0">Relaybox never replies to newsletters, no-reply addresses, or other automatic replies — and never to mail that arrived before you connected.</p>
+      <% } else if (type === 'form_responder') { %>
+        <p class="small" style="margin:0">After saving you'll get a unique form URL and a copy-paste snippet for your website.</p>
+      <% } else { %>
+        <p class="small" style="margin:0">You can send it right away with “Run now” after saving, to check how it looks.</p>
+      <% } %>
+    </div>
+    <% if (!mailbox) { %>
+      <div class="alert warning small" style="margin:0"><strong>No mailbox connected.</strong> <%= type === 'auto_reply' ? 'This automation needs one to read and answer your email.' : 'Emails will be simulated and logged until you connect one.' %> <a href="/app/mailbox">Connect now</a></div>
+    <% } %>
+  </aside>
+  </div>
+</main>
+<%- include('../partials/foot') %>

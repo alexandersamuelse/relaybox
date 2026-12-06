@@ -1,0 +1,13 @@
+<div class="plans">
+  <% Object.values(PLANS).forEach(function (p) { %>
+  <div class="plan <%= p.popular ? 'popular' : '' %>">
+    <% if (p.popular) { %><span class="badge brand">Most popular</span><% } %>
+    <h3><%= p.name %></h3>
+    <div class="price">$<%= p.price %><span> / month</span></div>
+    <p class="muted small"><%= p.blurb %></p>
+    <ul><% p.features.forEach(function (f) { %><li><%= f %></li><% }) %></ul>
+    <a class="btn <%= p.popular ? '' : 'secondary' %> block" href="/signup?plan=<%= p.id %>">Start <%= TRIAL_DAYS %>-day free trial</a>
+  </div>
+  <% }) %>
+</div>
+<p class="center muted small" style="margin-top:20px">No card needed to start. Cancel anytime. Prices in USD, excluding taxes.</p>

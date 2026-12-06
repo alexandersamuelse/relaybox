@@ -1,0 +1,6 @@
+node_modules
+data
+.env
+video/renders
+video/.hyperframes
+video/node_modules

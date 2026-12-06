@@ -1,0 +1,125 @@
+<%- include('../partials/head') %>
+<% var c = a.cfg; var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; %>
+<main class="wrap app-main">
+  <div class="app-head">
+    <a href="/app" class="small">← Automations</a>
+    <div class="spread" style="margin-top:8px">
+      <div class="row"><div class="type-icon"><%- TYPES[a.type].icon %></div><h1><%= a.name %></h1>
+        <% if (a.active) { %><span class="badge ok"><span class="dot"></span>Live</span><% } else { %><span class="badge">Paused</span><% } %></div>
+      <div class="row">
+        <% if (a.type === 'scheduled_email') { %>
+          <form method="post" action="/app/automations/<%= a.id %>/run"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn secondary" type="submit">Run now</button></form>
+        <% } %>
+        <a class="btn secondary" href="/app/automations/<%= a.id %>/edit">Edit</a>
+        <form method="post" action="/app/automations/<%= a.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn" type="submit"><%= a.active ? 'Pause' : 'Switch on' %></button></form>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:20px"><%- include('../partials/flash') %><%- include('../partials/appbanner') %></div>
+
+  <% if (a.type === 'auto_reply' && !mailbox) { %>
+    <div class="alert warning">This automation can't run until you connect the mailbox it should watch. <a href="/app/mailbox">Connect your mailbox</a></div>
+  <% } else if (a.type === 'auto_reply' && mailbox && mailbox.last_error) { %>
+    <div class="alert error">Couldn't check <%= mailbox.email %>: <%= mailbox.last_error %> <a href="/app/mailbox">Fix connection</a></div>
+  <% } %>
+
+  <div class="layout2">
+    <div class="stack">
+      <% if (a.type === 'form_responder') { %>
+        <div class="card">
+          <h3>Connect your website form</h3>
+          <p class="muted small">Submissions sent to this URL get an instant reply. Keep it private-ish: anyone with the URL can submit.</p>
+          <div class="copy"><input id="hookurl" type="text" readonly value="<%= hook %>"><button class="btn secondary" type="button" data-copy="hookurl">Copy</button></div>
+          <p class="small" style="margin:16px 0 8px"><strong>Option 1 — plain HTML form:</strong> set it as the form's action.</p>
+<pre id="snip1">&lt;form action="<%= hook %>" method="POST"&gt;
+  &lt;input name="name" placeholder="Your name" required&gt;
+  &lt;input name="<%= c.email_field %>" type="email" placeholder="Email" required&gt;
+  &lt;textarea name="message" placeholder="How can we help?"&gt;&lt;/textarea&gt;
+  &lt;input name="_gotcha" style="display:none" tabindex="-1" autocomplete="off"&gt;
+  &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;</pre>
+          <p class="small" style="margin:16px 0 8px"><strong>Option 2 — JavaScript / any backend:</strong> POST JSON.</p>
+<pre>fetch("<%= hook %>", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "Jamie", <%= c.email_field %>: "jamie@example.com", message: "Hi!" })
+});</pre>
+          <form method="post" action="/app/automations/<%= a.id %>/rotate" style="margin-top:16px" onsubmit="return confirm('Generate a new URL? The current one will stop working immediately.')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm ghost" type="submit">Generate a new URL</button></form>
+        </div>
+      <% } %>
+
+      <% if (a.type === 'auto_reply') { %>
+        <div class="card">
+          <h3>Try it with a sample email</h3>
+          <p class="muted small">See whether an email would get a reply and exactly what it would say. Nothing is sent.</p>
+          <form method="post" action="/app/automations/<%= a.id %>/test">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="fields2">
+              <div><label for="from_name">From name</label><input id="from_name" name="from_name" type="text" value="<%= testInput.from_name %>"></div>
+              <div><label for="from_email">From email</label><input id="from_email" name="from_email" type="email" value="<%= testInput.from_email %>"></div>
+            </div>
+            <div class="field"><label for="t_subject">Subject</label><input id="t_subject" name="subject" type="text" value="<%= testInput.subject %>"></div>
+            <div class="field"><label for="t_body">Message</label><textarea id="t_body" name="body" rows="3" style="min-height:80px"><%= testInput.body %></textarea></div>
+            <div class="field"><button class="btn secondary" type="submit">Preview reply</button></div>
+          </form>
+          <% if (preview) { %>
+            <div style="margin-top:20px">
+              <% if (preview.matched) { %>
+                <div class="alert success" style="margin-bottom:12px">✓ This email would get a reply (matched <%= preview.why %>).</div>
+                <div class="preview-mail"><strong>Subject: <%= preview.reply.subject %></strong>
+
+<%= preview.reply.text %></div>
+              <% } else { %>
+                <div class="alert warning" style="margin:0">No reply would be sent: <%= preview.why %>.</div>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+
+      <div class="card" style="padding:0">
+        <div style="padding:20px 20px 4px"><h3>Activity</h3></div>
+        <% if (!runs.length) { %><div class="empty muted small">No activity yet.</div><% } else { %>
+        <table><thead><tr><th>When</th><th>Status</th><th>Details</th></tr></thead><tbody>
+          <% runs.forEach(function (r) { %><tr><td class="small muted" style="white-space:nowrap"><%= fmtDate(r.created_at) %></td><td><%- include('../partials/status', { s: r.status }) %></td><td class="small"><%= r.summary %></td></tr><% }) %>
+        </tbody></table><% } %>
+      </div>
+    </div>
+
+    <aside class="stack">
+      <div class="card flat">
+        <h3>Setup</h3>
+        <dl class="kv">
+          <dt>Type</dt><dd><%= TYPES[a.type].name %></dd>
+          <% if (a.type === 'auto_reply') { %>
+            <dt>Replies to</dt><dd><%= c.match === 'keywords' ? 'Emails containing: ' + c.keywords : 'Every new email' %></dd>
+            <dt>When</dt><dd><%= c.when === 'outside_hours' ? 'Outside ' + c.hours.start + '–' + c.hours.end + ' on ' + c.hours.days.map(function (d) { return dayNames[d]; }).join(', ') : 'Any time' %></dd>
+            <dt>Per sender</dt><dd><%= Number(c.cooldown_hours) ? 'Once every ' + c.cooldown_hours + 'h' : 'No limit' %></dd>
+            <dt>Mailbox</dt><dd><%= mailbox ? mailbox.email : 'Not connected' %></dd>
+          <% } else if (a.type === 'form_responder') { %>
+            <dt>Email field</dt><dd><code><%= c.email_field %></code></dd>
+            <dt>Team copy</dt><dd><%= c.notify_email || '—' %></dd>
+            <dt>Redirect</dt><dd><%= c.redirect_url || 'Relaybox thank-you page' %></dd>
+          <% } else { %>
+            <dt>Repeats</dt><dd><%= { daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every ' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][c.weekday], monthly: 'Monthly on day ' + c.monthday }[c.frequency] %> at <%= c.time %></dd>
+            <dt>Next send</dt><dd><%= a.active ? fmtDate(a.next_run_at) : 'Paused' %></dd>
+            <dt>Recipients</dt><dd><%= c.recipients.split(/[,\n;]/).filter(function (s) { return s.trim(); }).length %></dd>
+          <% } %>
+          <dt>Sending from</dt><dd><%= mailbox ? mailbox.email : 'Simulated (no mailbox)' %></dd>
+        </dl>
+      </div>
+      <% if (a.type !== 'form_responder') { %>
+        <div class="card flat">
+          <h3>Message</h3>
+          <div class="preview-mail small"><strong><%= c.reply_subject || c.subject %></strong>
+
+<%= c.reply_body || c.body %></div>
+        </div>
+      <% } %>
+      <form method="post" action="/app/automations/<%= a.id %>/delete" onsubmit="return confirm('Delete this automation and its activity log?')">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger block" type="submit">Delete automation</button></form>
+    </aside>
+  </div>
+</main>
+<%- include('../partials/foot') %>

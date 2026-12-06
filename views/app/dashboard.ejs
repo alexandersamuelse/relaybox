@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+<main class="wrap app-main">
+  <div class="app-head spread">
+    <div><h1><%= user.company %></h1><p class="muted" style="margin:4px 0 0">Your automations at a glance</p></div>
+    <a class="btn" href="/app/automations/new">+ New automation</a>
+  </div>
+  <div style="margin-top:20px"><%- include('../partials/flash') %><%- include('../partials/appbanner') %></div>
+
+  <% if (!mailbox && automations.some(function (a) { return a.type === 'auto_reply'; })) { %>
+    <div class="alert warning">Inbox auto-replies need a connected mailbox. <a href="/app/mailbox">Connect your mailbox</a></div>
+  <% } %>
+
+  <div class="stats">
+    <div class="card stat">
+      <div class="label">Active automations</div>
+      <div class="value"><%= usage.active %> <small>/ <%= ent.plan.automations === Infinity ? 'unlimited' : ent.plan.automations %></small></div>
+      <% if (ent.plan.automations !== Infinity) { %><div class="meter"><i style="width:<%= Math.min(100, usage.active / ent.plan.automations * 100) %>%"></i></div><% } %>
+    </div>
+    <div class="card stat">
+      <div class="label">Emails automated this month</div>
+      <div class="value"><%= usage.runs.toLocaleString('en-US') %> <small>/ <%= ent.plan.runs.toLocaleString('en-US') %></small></div>
+      <div class="meter"><i style="width:<%= Math.min(100, usage.runs / ent.plan.runs * 100) %>%"></i></div>
+    </div>
+    <div class="card stat">
+      <div class="label">Plan</div>
+      <div class="value"><%= ent.plan.name %> <small><%= ent.ok ? (ent.trial ? 'trial' : 'active') : 'inactive' %></small></div>
+      <div class="small" style="margin-top:10px"><a href="/app/billing">Manage plan</a></div>
+    </div>
+  </div>
+
+  <h3>Automations</h3>
+  <% if (!automations.length) { %>
+    <div class="card empty">
+      <div class="type-icon"><%- TYPES.auto_reply.icon %></div>
+      <h3>Create your first automation</h3>
+      <p class="muted">Start from a template — it takes about two minutes.</p>
+      <a class="btn" href="/app/automations/new">Browse templates</a>
+    </div>
+  <% } else { %>
+    <div class="list">
+      <% automations.forEach(function (a) { %>
+      <div class="list-item">
+        <div class="type-icon"><%- TYPES[a.type].icon %></div>
+        <div class="grow">
+          <a class="title" href="/app/automations/<%= a.id %>"><%= a.name %></a>
+          <div class="muted small"><%= TYPES[a.type].name %>, <%= a.sent_count %> email<%= a.sent_count === 1 ? '' : 's' %> sent<% if (a.last_run) { %>, last activity <%= fmtDate(a.last_run) %><% } %><% if (a.type === 'scheduled_email' && a.active && a.next_run_at) { %>, next <%= fmtDate(a.next_run_at) %><% } %></div>
+        </div>
+        <% if (a.active) { %><span class="badge ok"><span class="dot"></span>Live</span><% } else { %><span class="badge">Paused</span><% } %>
+        <a class="btn sm secondary" href="/app/automations/<%= a.id %>/edit">Edit</a>
+        <form method="post" action="/app/automations/<%= a.id %>/toggle">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="dashboard">
+          <button class="btn sm secondary" type="submit"><%= a.active ? 'Pause' : 'Resume' %></button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <h3 style="margin-top:36px">Recent activity</h3>
+  <div class="list">
+    <% if (!runs.length) { %><div class="empty muted">No activity yet. Every email Relaybox sends or skips shows up here.</div><% } else { %>
+    <table>
+      <thead><tr><th>When</th><th>Automation</th><th>Status</th><th>Details</th></tr></thead>
+      <tbody>
+      <% runs.forEach(function (r) { %>
+        <tr><td class="small muted" style="white-space:nowrap"><%= fmtDate(r.created_at) %></td><td><%= r.automation_name || '—' %></td><td><%- include('../partials/status', { s: r.status }) %></td><td class="small"><%= r.summary %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</main>
+<%- include('../partials/foot') %>

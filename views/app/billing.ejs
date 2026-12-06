@@ -1,0 +1,42 @@
+<%- include('../partials/head') %>
+<main class="wrap app-main">
+  <div class="app-head"><h1>Plan & billing</h1></div>
+  <div style="margin-top:20px"><%- include('../partials/flash') %><%- include('../partials/appbanner') %>
+    <% if (!stripeEnabled) { %><div class="alert info"><strong>Demo billing mode.</strong> Stripe isn't configured, so choosing a plan activates it immediately without payment. Add your Stripe keys to <code>.env</code> to take real payments.</div><% } %></div>
+
+  <div class="card spread" style="margin-bottom:28px">
+    <div>
+      <div class="muted small">Current plan</div>
+      <div style="font-size:1.4rem;font-weight:700"><%= ent.plan.name %>, $<%= ent.plan.price %>/month
+        <% var st = { active: ['ok','Active'], trialing: ['', 'Free trial'], past_due: ['err','Payment failed'], canceled: ['warn','Cancelled'], incomplete: ['warn','Incomplete'] }[user.sub_status] || ['', user.sub_status]; %>
+        <span class="badge <%= st[0] %>" style="vertical-align:middle"><%= st[1] %></span></div>
+      <div class="muted small">
+        <% if (user.sub_status === 'trialing' && user.trial_ends_at) { %>Trial ends <%= fmtDate(user.trial_ends_at) %><% } else if (user.sub_status === 'active' && user.current_period_end) { %>Renews <%= fmtDate(user.current_period_end) %><% } %>
+        <br><%= usage.runs.toLocaleString('en-US') %> of <%= ent.plan.runs.toLocaleString('en-US') %> emails used this month</div>
+    </div>
+    <div class="row">
+      <% if (stripeEnabled && user.stripe_customer_id) { %>
+        <form method="post" action="/app/billing/portal"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn secondary" type="submit">Invoices & payment method</button></form>
+      <% } else if (!stripeEnabled && user.sub_status === 'active') { %>
+        <form method="post" action="/app/billing/cancel" onsubmit="return confirm('Cancel your subscription? Automations will pause.')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger" type="submit">Cancel subscription</button></form>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="plans">
+    <% plans.forEach(function (p) { var isCurrent = p.id === user.plan && user.sub_status === 'active'; %>
+    <div class="plan <%= p.popular ? 'popular' : '' %> <%= isCurrent ? 'current' : '' %>">
+      <% if (isCurrent) { %><span class="badge ok">Your plan</span><% } else if (p.popular) { %><span class="badge brand">Most popular</span><% } %>
+      <h3><%= p.name %></h3>
+      <div class="price">$<%= p.price %><span> / month</span></div>
+      <p class="muted small"><%= p.blurb %></p>
+      <ul><% p.features.forEach(function (f) { %><li><%= f %></li><% }) %></ul>
+      <form method="post" action="/app/billing/checkout">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="plan" value="<%= p.id %>">
+        <button class="btn <%= p.popular ? '' : 'secondary' %> block" type="submit" <%= isCurrent ? 'disabled' : '' %>><%= isCurrent ? 'Current plan' : (user.sub_status === 'active' ? 'Switch to ' + p.name : 'Subscribe to ' + p.name) %></button>
+      </form>
+    </div>
+    <% }) %>
+  </div>
+</main>
+<%- include('../partials/foot') %>

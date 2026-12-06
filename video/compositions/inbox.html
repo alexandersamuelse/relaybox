@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: "Unbounded"; src: url("assets/fonts/unbounded-600.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Instrument Sans"; src: url("assets/fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Instrument Sans", sans-serif; color: #eaf0ff;
+      background: radial-gradient(1100px 600px at 80% -10%, rgba(87,227,216,.12), transparent 60%), radial-gradient(900px 600px at 0% 0%, rgba(141,162,255,.14), transparent 60%), #0a1430; }
+    .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(141,162,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(141,162,255,.07) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 50% 30%, #000, transparent 75%); }
+    .title { position: absolute; left: 0; right: 0; text-align: center; font-family: "Unbounded", sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+    .title span { display: inline-block; margin: 0 0.14em; }
+    .card { position: absolute; background: #0d1938; border: 1.5px solid rgba(141,162,255,.22); border-radius: 22px; padding: 26px 30px; }
+    .k { display: flex; justify-content: space-between; color: #8b99c2; font-size: 26px; margin-bottom: 8px; }
+    .t { font-weight: 600; font-size: 34px; line-height: 1.25; }
+    .d { color: #9aa8cc; font-size: 28px; line-height: 1.4; margin-top: 6px; }
+    #in-title { top: 300px; font-size: 92px; }
+    #in-title .dim { color: #8da2ff; }
+    #in-mail { left: 100px; top: 455px; width: 520px; }
+    #in-dot { display: inline-block; vertical-align: middle; margin-right: 10px; width: 14px; height: 14px; border-radius: 50%; background: #57e3d8; box-shadow: 0 0 14px #57e3d8; }
+  </style>
+  <div id="root" data-composition-id="inbox" data-width="1920" data-height="1080">
+    <div class="grid"></div>
+    <h1 id="in-title" class="title"><span class="dim">It's</span><span class="dim">23:41.</span><br><span>Your</span><span>office</span><span>is</span><span>closed.</span></h1>
+    <div id="in-mail" class="card">
+      <div class="k"><span><span id="in-dot"></span>New email</span><span>23:41</span></div>
+      <div class="t">Quote for a kitchen renovation?</div>
+      <div class="d">From Jamie Rivera</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Title: per word blur-in, then it leaves as the email arrives.
+    tl.fromTo("#in-title span", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.09, ease: "power4.out" }, 0.15);
+    tl.to("#in-title", { opacity: 0, filter: "blur(10px)", y: -40, duration: 0.25, ease: "power3.in" }, 2.05);
+    // The email arrives large in the centre, then is carried to where Relaybox picks it up.
+    tl.fromTo("#in-mail", { x: 600, y: 160, scale: 1.45, opacity: 0, filter: "blur(10px)" }, { x: 600, y: 60, scale: 1.45, opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 2.15);
+    tl.fromTo("#in-dot", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "power4.out" }, 2.5);
+    tl.to("#in-mail", { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power2.inOut" }, 3.15);
+    window.__timelines["inbox"] = tl;
+  </script>
+</template>

@@ -1,0 +1,2 @@
+<% var cls = { sent: 'ok', simulated: '', skipped: 'warn', error: 'err' }[s]; var label = { sent: 'Sent', simulated: 'Simulated', skipped: 'Skipped', error: 'Error' }[s] || s; %>
+<span class="badge <%= cls %>" <% if (s === 'simulated') { %>title="No mailbox connected, so the email was logged instead of sent"<% } %>><%= label %></span>

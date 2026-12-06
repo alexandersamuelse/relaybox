@@ -1,0 +1,60 @@
+<%- include('../partials/head') %>
+<% var v = values || (mailbox ? Object.assign({}, mailbox, { provider: 'custom' }) : { provider: 'gmail', from_name: user.company }); %>
+<main class="wrap app-main">
+  <div class="app-head"><h1>Mailbox</h1><p class="muted">The business mailbox Relaybox watches for auto-replies and sends all your automated emails from.</p></div>
+  <div style="margin-top:20px"><%- include('../partials/flash') %></div>
+  <div class="layout2">
+    <div class="card">
+      <% if (mailbox) { %>
+        <div class="spread" style="margin-bottom:20px">
+          <div><div class="title"><strong><%= mailbox.email %></strong></div>
+            <div class="small muted"><% if (mailbox.last_error) { %><span class="badge err">Connection problem</span> <%= mailbox.last_error %><% } else if (mailbox.last_checked_at) { %><span class="badge ok"><span class="dot"></span>Connected</span> Last checked <%= fmtDate(mailbox.last_checked_at) %><% } else { %><span class="badge ok"><span class="dot"></span>Connected</span> First check within a minute<% } %></div></div>
+          <form method="post" action="/app/mailbox/delete" onsubmit="return confirm('Disconnect this mailbox? Auto-replies will stop.')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger" type="submit">Disconnect</button></form>
+        </div>
+        <h3 class="form-section" style="padding-bottom:0">Update connection</h3>
+      <% } %>
+      <form method="post" action="/app/mailbox">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label for="provider">Email provider</label>
+          <select id="provider" name="provider">
+            <option value="gmail" <%= v.provider === 'gmail' ? 'selected' : '' %>>Gmail / Google Workspace</option>
+            <option value="outlook" <%= v.provider === 'outlook' ? 'selected' : '' %>>Outlook / Microsoft 365</option>
+            <option value="zoho" <%= v.provider === 'zoho' ? 'selected' : '' %>>Zoho Mail</option>
+            <option value="custom" <%= v.provider === 'custom' ? 'selected' : '' %>>Other (IMAP / SMTP)</option>
+          </select></div>
+        <div class="fields2" style="margin-top:18px">
+          <div><label for="from_name">Sender name</label><input id="from_name" name="from_name" type="text" value="<%= v.from_name || '' %>"></div>
+          <div><label for="mb_email">Email address</label><input id="mb_email" name="email" type="email" required value="<%= v.email || '' %>"></div>
+        </div>
+        <div class="field" style="margin-top:18px"><label for="password">Password or app password</label><input id="password" name="password" type="password" autocomplete="new-password" <%= mailbox ? 'placeholder="Leave blank to keep the current password"' : 'required' %>>
+          <div class="hint" data-show-when="#provider" data-values="gmail">Gmail needs an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">app password</a> (2-step verification must be on).</div>
+          <div class="hint" data-show-when="#provider" data-values="outlook">Microsoft 365 needs IMAP/SMTP AUTH enabled for the mailbox and an app password.</div>
+          <div class="hint">Stored encrypted. Used only to read new mail and send your automations.</div></div>
+        <div data-show-when="#provider" data-values="custom">
+          <div class="field"><label for="username">Login username <span class="hint">(if different from the email address)</span></label><input id="username" name="username" type="text" value="<%= v.username && v.username !== v.email ? v.username : '' %>"></div>
+          <div class="fields2" style="margin-top:18px">
+            <div><label for="imap_host">IMAP server</label><input id="imap_host" name="imap_host" type="text" value="<%= v.imap_host || '' %>" placeholder="imap.yourhost.com"></div>
+            <div><label for="imap_port">IMAP port</label><input id="imap_port" name="imap_port" type="number" value="<%= v.imap_port || 993 %>"></div>
+          </div>
+          <label class="row small" style="font-weight:500;margin-top:8px"><input type="checkbox" name="imap_secure" value="1" <%= v.imap_secure !== 0 ? 'checked' : '' %>> Use SSL/TLS (port 993)</label>
+          <div class="fields2" style="margin-top:18px">
+            <div><label for="smtp_host">SMTP server</label><input id="smtp_host" name="smtp_host" type="text" value="<%= v.smtp_host || '' %>" placeholder="smtp.yourhost.com"></div>
+            <div><label for="smtp_port">SMTP port</label><input id="smtp_port" name="smtp_port" type="number" value="<%= v.smtp_port || 587 %>"></div>
+          </div>
+          <label class="row small" style="font-weight:500;margin-top:8px"><input type="checkbox" name="smtp_secure" value="1" <%= v.smtp_secure ? 'checked' : '' %>> Use SSL/TLS (port 465). Leave unticked for STARTTLS on 587.</label>
+        </div>
+        <div class="field" style="margin-top:24px"><button class="btn lg" type="submit">Test and connect</button></div>
+      </form>
+    </div>
+    <aside class="card flat">
+      <h3>How it works</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li>Relaybox checks the inbox for <strong>new</strong> mail about once a minute. Mail that was already there is never answered.</li>
+        <li style="margin-top:8px">Replies are sent from your own address and threaded with the original email.</li>
+        <li style="margin-top:8px">Nothing is deleted or marked as read — your inbox looks exactly the same.</li>
+        <li style="margin-top:8px">Without a mailbox, form and scheduled emails are simulated and logged so you can try everything first.</li>
+      </ul>
+    </aside>
+  </div>
+</main>
+<%- include('../partials/foot') %>

@@ -1,0 +1,36 @@
+<footer class="site">
+  <div class="wrap spread">
+    <span>© <%= new Date().getFullYear() %> Relaybox, email automation for small businesses</span>
+    <span class="row"><a href="/pricing">Pricing</a><a href="/#faq">FAQ</a><a href="mailto:support@example.com">Support</a></span>
+  </div>
+</footer>
+<script>
+  // Copy buttons and click-to-insert template variables.
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.dataset.copy);
+      navigator.clipboard.writeText(el.value || el.textContent).then(function () { var t = b.textContent; b.textContent = 'Copied!'; setTimeout(function () { b.textContent = t; }, 1400); });
+    });
+  });
+  document.querySelectorAll('.vars code').forEach(function (c) {
+    c.addEventListener('click', function () {
+      var ta = document.getElementById(c.parentNode.dataset.target);
+      if (!ta) return;
+      var s = ta.selectionStart, e = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + c.textContent + ta.value.slice(e);
+      ta.focus(); ta.selectionStart = ta.selectionEnd = s + c.textContent.length;
+    });
+  });
+  document.querySelectorAll('[data-toggle-for]').forEach(function (sec) {
+    var inputs = document.querySelectorAll('input[name="' + sec.dataset.toggleFor + '"]');
+    function upd() { var v = document.querySelector('input[name="' + sec.dataset.toggleFor + '"]:checked'); sec.hidden = !v || v.value !== sec.dataset.toggleValue; }
+    inputs.forEach(function (i) { i.addEventListener('change', upd); }); upd();
+  });
+  document.querySelectorAll('[data-show-when]').forEach(function (el) {
+    var sel = document.querySelector(el.dataset.showWhen);
+    function upd() { el.hidden = el.dataset.values.split(',').indexOf(sel.value) < 0; }
+    sel.addEventListener('change', upd); upd();
+  });
+</script>
+</body>
+</html>

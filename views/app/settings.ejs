@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<main class="wrap app-main">
+  <div class="app-head"><h1>Settings</h1></div>
+  <div style="margin-top:20px; max-width:560px">
+    <%- include('../partials/flash') %>
+    <div class="card">
+      <form method="post" action="/app/settings">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="field"><label for="company">Business name</label><input id="company" name="company" type="text" value="<%= user.company %>"><div class="hint">Used in <code>{{company}}</code> and as the sender name fallback.</div></div>
+        <div class="field"><label for="timezone">Timezone</label>
+          <select id="timezone" name="timezone"><% timezones.forEach(function (tz) { %><option <%= tz === user.timezone ? 'selected' : '' %>><%= tz %></option><% }) %></select>
+          <div class="hint">Business hours and scheduled emails follow this timezone.</div></div>
+        <div class="field"><label>Account email</label><input type="email" value="<%= user.email %>" disabled></div>
+        <div class="field"><button class="btn" type="submit">Save settings</button></div>
+      </form>
+    </div>
+  </div>
+</main>
+<%- include('../partials/foot') %>

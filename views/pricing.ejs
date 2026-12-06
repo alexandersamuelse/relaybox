@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<section class="block">
+  <div class="wrap">
+    <div class="section-head center" style="margin:0 auto 40px">
+      <h1 style="max-width:none">Pricing that grows with you</h1>
+      <p>Start free for <%= TRIAL_DAYS %> days. Upgrade, downgrade or cancel anytime.</p>
+    </div>
+    <%- include('partials/plans') %>
+  </div>
+</section>
+<section class="block faq">
+  <div class="wrap" style="max-width:760px">
+    <h2 class="center">Billing questions</h2>
+    <details><summary>What counts as an automated email?</summary><p>Every email Relaybox sends for you — an auto-reply, a form confirmation, a team notification or one recipient of a scheduled email.</p></details>
+    <details><summary>What happens if I reach my monthly limit?</summary><p>Automations pause until next month and we show a notice in your dashboard. You can upgrade at any moment to resume straight away.</p></details>
+    <details><summary>What happens after the free trial?</summary><p>Choose a plan to keep your automations running. If you don't, they pause — nothing is deleted.</p></details>
+  </div>
+</section>
+<%- include('partials/foot') %>

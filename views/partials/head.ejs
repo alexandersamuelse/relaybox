@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <meta name="description" content="Relaybox automates your business email: instant inbox auto-replies, form auto-responders and scheduled emails. Simple monthly plans.">
+  <meta name="theme-color" content="#0a1430">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230a1430'/><path d='M8 21c0-6 4-10 10-10h6' fill='none' stroke='%2357e3d8' stroke-width='2.6' stroke-linecap='round'/><circle cx='24' cy='11' r='3' fill='%2357e3d8'/><circle cx='8' cy='21' r='3' fill='%238da2ff'/></svg>">
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="logo" href="<%= user ? '/app' : '/' %>"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#13224b" stroke="rgba(141,162,255,.35)"/><path d="M8 21c0-6 4-10 10-10h6" fill="none" stroke="#57e3d8" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="11" r="3" fill="#57e3d8"/><circle cx="8" cy="21" r="3" fill="#8da2ff"/></svg><span>Relaybox</span></a>
+    <div class="nav-links">
+      <% if (user) { %>
+        <a href="/app" class="<%= path === '/app' || path.startsWith('/app/automations') ? 'on' : '' %>">Automations</a>
+        <a href="/app/mailbox" class="<%= path.startsWith('/app/mailbox') ? 'on' : '' %>">Mailbox</a>
+        <a href="/app/billing" class="<%= path.startsWith('/app/billing') ? 'on' : '' %>">Billing</a>
+        <a href="/app/settings" class="hide-sm <%= path.startsWith('/app/settings') ? 'on' : '' %>">Settings</a>
+        <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkbtn" type="submit">Log out</button></form>
+      <% } else { %>
+        <a href="/#features" class="hide-sm">Features</a>
+        <a href="/pricing" class="<%= path === '/pricing' ? 'on' : '' %>">Pricing</a>
+        <a href="/login">Log in</a>
+        <a class="btn sm" href="/signup">Start free trial</a>
+      <% } %>
+    </div>
+  </div>
+</nav>

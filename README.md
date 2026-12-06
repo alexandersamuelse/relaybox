@@ -54,7 +54,7 @@ Loop protection: the auto-reply never answers mail that was in the inbox before 
 
 ### Anywhere else
 
-Any host that runs a long-lived Node process works (Render, Railway, Fly.io, a VPS). Set `NODE_ENV=production`, a long random `APP_SECRET`, `PUBLIC_URL`, and keep the `data/` folder on a persistent disk (it holds the SQLite database). Run a single instance: the inbox watcher and scheduler run inside the web process.
+Any host that runs a long-lived Node process works (Render, Railway, Fly.io, a VPS). Set `NODE_ENV=production`, a long random `APP_SECRET`, `PUBLIC_URL`, and keep the `data/` folder on a persistent disk (it holds the SQLite database). Run a single instance: the inbox watcher and scheduler run inside the web process. Optionally set `SUPPORT_EMAIL` to show a "Support" link in the footer.
 
 ## Project layout
 
@@ -95,7 +95,23 @@ Then copy the render to `public/media/relaybox-film.mp4`, raising the sound to n
 ffmpeg -i video/renders/relaybox-film.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 160k -movflags +faststart public/media/relaybox-film.mp4
 ```
 
-The narration is four lines in `video/assets/voice/`, spoken by the free Kokoro voice "Michael" (`am_michael`), generated on your own computer with `hyperframes tts` (it needs `pip install kokoro-onnx soundfile`). To change a line, regenerate its file with the same name and re-render. Other male voices: `am_adam` (American) and `bm_george` (British). `DO_NOT_TRACK=1` turns off HyperFrames' usage reporting.
+The narration is four lines in `video/assets/voice/` (`vo1.wav` to `vo4.wav`), made with [Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT licence), an open-source voice model that sounds human rather than robotic. The deep male narrator voice is cloned from speaker 6097 of the [Hi-Fi TTS](https://www.openslr.org/109/) dataset (a LibriVox volunteer reading; CC BY 4.0). Chatterbox adds an inaudible watermark to its audio.
+
+To change a line, on a computer with Python 3.11 or later:
+
+```bash
+pip install chatterbox-tts
+```
+
+```python
+import torchaudio as ta
+from chatterbox.tts import ChatterboxTTS
+m = ChatterboxTTS.from_pretrained(device="cpu")  # or "cuda"
+wav = m.generate("Your new line.", audio_prompt_path="reference.wav", exaggeration=0.55, cfg_weight=0.45)
+ta.save("video/assets/voice/vo1.wav", wav, m.sr)
+```
+
+`reference.wav` is about 12 seconds of the voice you want. Trim the silence from the new file, set the clip's `data-duration` in `video/index.html` to the new length, and re-render. For a paid studio voice, ElevenLabs ("Adam" or "Brian") is the most widely used option. `DO_NOT_TRACK=1` turns off HyperFrames' usage reporting.
 
 ## Claude Code skills in this project
 

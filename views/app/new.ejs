@@ -1,22 +1,29 @@
 <%- include('../partials/head') %>
 <main class="wrap app-main">
-  <div class="app-head"><a href="/app" class="small">← Automations</a><h1 style="margin-top:8px">New automation</h1><p class="muted">Start from a template or a blank automation. You can change everything before it goes live.</p></div>
+  <div class="app-head"><a href="/app" class="small">← Automations</a><h1 style="margin-top:8px">What should Relaybox do?</h1><p class="muted">Pick a ready-made starting point. Nothing goes live until you switch it on, and you can change every word first.</p></div>
+  <% var asks = { auto_reply: 'Reply to emails in my inbox', form_responder: 'Reply when someone fills in my website form', scheduled_email: 'Send an email on a schedule' }; %>
   <% Object.values(TYPES).forEach(function (t) { %>
-    <div style="margin-top:28px">
-      <div class="spread" style="margin-bottom:12px">
-        <div class="row"><div class="type-icon"><%- t.icon %></div><div><h3 style="margin:0"><%= t.name %></h3><div class="muted small"><%= t.short %></div></div></div>
-        <a class="btn sm secondary" href="/app/automations/new?type=<%= t.id %>">Start blank</a>
+    <section class="pick">
+      <div class="pick-head">
+        <div class="type-icon"><%- t.icon %></div>
+        <div class="grow"><h2><%= asks[t.id] || t.name %></h2><div class="muted small"><%= t.name %>: <%= t.short %></div></div>
       </div>
       <div class="grid3">
         <% templates.filter(function (x) { return x.type === t.id; }).forEach(function (tpl) { %>
           <a class="card flat tpl" href="/app/automations/new?type=<%= t.id %>&template=<%= tpl.key %>">
-            <span class="badge">Template</span>
+            <% if (tpl.key === 'ack') { %><span class="badge ok">Good first pick</span><% } %>
             <h3><%= tpl.name %></h3>
-            <p class="muted small" style="margin:0"><%= (tpl.config.reply_body || tpl.config.body).split('\n').slice(2, 3).join(' ').slice(0, 120) %>…</p>
+            <p class="muted small"><%= tpl.blurb %></p>
+            <span class="tpl-go">Use this <span aria-hidden="true">→</span></span>
           </a>
         <% }) %>
+        <a class="card flat tpl tpl-blank" href="/app/automations/new?type=<%= t.id %>">
+          <h3>Start from scratch</h3>
+          <p class="muted small">An empty <%= t.name.toLowerCase() %> you write yourself.</p>
+          <span class="tpl-go">Start blank <span aria-hidden="true">→</span></span>
+        </a>
       </div>
-    </div>
+    </section>
   <% }) %>
 </main>
 <%- include('../partials/foot') %>

@@ -36,7 +36,7 @@ app.use((req, res, next) => {
   if (req.session && !req.session.csrf) req.session.csrf = crypto.randomBytes(16).toString('hex');
   Object.assign(res.locals, {
     user: req.user, csrf: req.session?.csrf, path: req.path, PLANS, TRIAL_DAYS, TYPES,
-    flash: req.session?.flash || null, title: 'Relaybox',
+    flash: req.session?.flash || null, title: 'Relaybox', SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || '',
     fmtDate: (ts, tz) => (ts ? new Date(ts).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: tz || req.user?.timezone || 'UTC' }) : '—'),
   });
   if (req.session) delete req.session.flash;

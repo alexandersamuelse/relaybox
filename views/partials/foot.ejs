@@ -1,10 +1,16 @@
 <footer class="site">
   <div class="wrap spread">
     <span>© <%= new Date().getFullYear() %> Relaybox, email automation for small businesses</span>
-    <span class="row"><a href="/pricing">Pricing</a><a href="/#faq">FAQ</a><a href="mailto:support@example.com">Support</a></span>
+    <span class="row"><a href="/pricing">Pricing</a><a href="/#faq">FAQ</a><% if (locals.SUPPORT_EMAIL) { %><a href="mailto:<%= locals.SUPPORT_EMAIL %>">Support</a><% } %></span>
   </div>
 </footer>
 <script>
+  // Close the mobile menu after tapping outside it, pressing Escape, or following an in-page link.
+  document.querySelectorAll('.nav-menu').forEach(function (m) {
+    document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+    m.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { m.open = false; }); });
+  });
   // Copy buttons and click-to-insert template variables.
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {

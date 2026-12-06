@@ -1,15 +1,41 @@
 <%- include('../partials/head') %>
 <main class="wrap app-main">
   <div class="app-head spread">
-    <div><h1><%= user.company %></h1><p class="muted" style="margin:4px 0 0">Your automations at a glance</p></div>
+    <div><h1><%= user.company %></h1><p class="muted" style="margin:4px 0 0"><%= automations.length ? 'Your automations at a glance' : 'Welcome! Here is how to get started.' %></p></div>
     <a class="btn" href="/app/automations/new">+ New automation</a>
   </div>
   <div style="margin-top:20px"><%- include('../partials/flash') %><%- include('../partials/appbanner') %></div>
 
-  <% if (!mailbox && automations.some(function (a) { return a.type === 'auto_reply'; })) { %>
+
+  <% var anyLive = automations.some(function (a) { return a.active; });
+     var needsMailbox = automations.some(function (a) { return a.type === 'auto_reply'; });
+     var steps = [
+       { done: automations.length > 0, title: 'Pick a template', text: 'Choose what Relaybox should do and adjust the wording. Takes about two minutes.', href: '/app/automations/new', cta: 'Choose a template' },
+       { done: !!mailbox, optional: !needsMailbox, title: 'Connect your business email', text: needsMailbox ? 'Your inbox auto-reply needs this to see new emails. Replies come from your own address.' : 'So replies come from your own address. Forms and schedules work without it (emails are simulated until you connect).', href: '/app/mailbox', cta: 'Connect email' },
+       { done: anyLive && runs.length > 0, title: 'Switch it on and watch it work', text: 'Every email Relaybox sends or skips appears in your activity below, with the reason.', href: automations.length ? '/app/automations/' + automations[0].id : '/app/automations/new', cta: 'Open automation' }
+     ];
+     var next = steps.findIndex(function (x) { return !x.done && !x.optional; }); if (next === -1) next = steps.findIndex(function (x) { return !x.done; });
+     var trialLeft = ent.trial && user.trial_ends_at ? Math.max(0, Math.ceil((user.trial_ends_at - Date.now()) / 86400000)) : null; %>
+  <% if (next !== -1) { %>
+    <div class="card onboard">
+      <div class="spread"><h2>Get set up</h2><span class="muted small"><%= steps.filter(function (x) { return x.done; }).length %> of 3 done<% if (trialLeft !== null) { %> · <%= trialLeft %> days left in your free trial<% } %></span></div>
+      <ol class="checklist">
+        <% steps.forEach(function (st, i) { %>
+          <li class="<%= st.done ? 'done' : (i === next ? 'next' : '') %>">
+            <span class="tick" aria-hidden="true"><% if (st.done) { %><svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><% } else { %><%= i + 1 %><% } %></span>
+            <div class="grow"><strong><%= st.title %></strong><% if (st.optional && !st.done) { %> <span class="badge">Optional</span><% } %><% if (!st.done) { %><div class="muted small"><%= st.text %></div><% } else { %><span class="sr-only"> (done)</span><% } %></div>
+            <% if (!st.done && (i === next || st.optional)) { %><a class="btn sm <%= i === next ? '' : 'secondary' %>" href="<%= st.href %>"><%= st.cta %></a><% } %>
+          </li>
+        <% }) %>
+      </ol>
+    </div>
+  <% } %>
+
+  <% if (next === -1 && !mailbox && automations.some(function (a) { return a.type === 'auto_reply'; })) { %>
     <div class="alert warning">Inbox auto-replies need a connected mailbox. <a href="/app/mailbox">Connect your mailbox</a></div>
   <% } %>
 
+  <% if (automations.length) { %>
   <div class="stats">
     <div class="card stat">
       <div class="label">Active automations</div>
@@ -28,15 +54,10 @@
     </div>
   </div>
 
+  <% } %>
+
+  <% if (automations.length) { %>
   <h3>Automations</h3>
-  <% if (!automations.length) { %>
-    <div class="card empty">
-      <div class="type-icon"><%- TYPES.auto_reply.icon %></div>
-      <h3>Create your first automation</h3>
-      <p class="muted">Start from a template — it takes about two minutes.</p>
-      <a class="btn" href="/app/automations/new">Browse templates</a>
-    </div>
-  <% } else { %>
     <div class="list">
       <% automations.forEach(function (a) { %>
       <div class="list-item">
@@ -54,7 +75,6 @@
       </div>
       <% }) %>
     </div>
-  <% } %>
 
   <h3 style="margin-top:36px">Recent activity</h3>
   <div class="list">
@@ -69,5 +89,6 @@
     </table>
     <% } %>
   </div>
+  <% } %>
 </main>
 <%- include('../partials/foot') %>

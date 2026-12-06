@@ -16,19 +16,31 @@
 <nav class="nav">
   <div class="wrap">
     <a class="logo" href="<%= user ? '/app' : '/' %>"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#13224b" stroke="rgba(141,162,255,.35)"/><path d="M8 21c0-6 4-10 10-10h6" fill="none" stroke="#57e3d8" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="11" r="3" fill="#57e3d8"/><circle cx="8" cy="21" r="3" fill="#8da2ff"/></svg><span>Relaybox</span></a>
+    <%
+      var links = user ? [
+        ['/app', 'Automations', path === '/app' || path.startsWith('/app/automations')],
+        ['/app/mailbox', 'Mailbox', path.startsWith('/app/mailbox')],
+        ['/app/billing', 'Billing', path.startsWith('/app/billing')],
+        ['/app/settings', 'Settings', path.startsWith('/app/settings')]
+      ] : [
+        ['/#how', 'How it works', false],
+        ['/pricing', 'Pricing', path === '/pricing'],
+        ['/#faq', 'FAQ', false],
+        ['/login', 'Log in', path === '/login']
+      ];
+      function navItems() { var h = ''; links.forEach(function (l) { h += '<a href="' + l[0] + '"' + (l[2] ? ' class="on" aria-current="page"' : '') + '>' + l[1] + '</a>'; }); return h; }
+      var logout = user ? '<form method="post" action="/logout"><input type="hidden" name="_csrf" value="' + csrf + '"><button class="linkbtn" type="submit">Log out</button></form>' : '';
+    %>
     <div class="nav-links">
-      <% if (user) { %>
-        <a href="/app" class="<%= path === '/app' || path.startsWith('/app/automations') ? 'on' : '' %>">Automations</a>
-        <a href="/app/mailbox" class="<%= path.startsWith('/app/mailbox') ? 'on' : '' %>">Mailbox</a>
-        <a href="/app/billing" class="<%= path.startsWith('/app/billing') ? 'on' : '' %>">Billing</a>
-        <a href="/app/settings" class="hide-sm <%= path.startsWith('/app/settings') ? 'on' : '' %>">Settings</a>
-        <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linkbtn" type="submit">Log out</button></form>
-      <% } else { %>
-        <a href="/#features" class="hide-sm">Features</a>
-        <a href="/pricing" class="<%= path === '/pricing' ? 'on' : '' %>">Pricing</a>
-        <a href="/login">Log in</a>
-        <a class="btn sm" href="/signup">Start free trial</a>
-      <% } %>
+      <%- navItems() %><%- logout %>
+      <% if (!user) { %><a class="btn sm" href="/signup">Start free trial</a><% } %>
+    </div>
+    <div class="nav-mobile">
+      <% if (!user) { %><a class="btn sm" href="/signup">Free trial</a><% } %>
+      <details class="nav-menu">
+        <summary aria-label="Open menu"><span>Menu</span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
+        <div class="nav-sheet"><%- navItems() %><%- logout %></div>
+      </details>
     </div>
   </div>
 </nav>

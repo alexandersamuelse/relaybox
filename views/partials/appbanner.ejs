@@ -1,6 +1,6 @@
 <% if (!ent.ok) { %>
   <div class="alert warning"><%= ent.reason %> <a href="/app/billing">Choose a plan</a></div>
-<% } else if (ent.trial && user.trial_ends_at) { var daysLeft = Math.max(0, Math.ceil((user.trial_ends_at - Date.now()) / 86400000)); %>
+<% } else if (ent.trial && user.trial_ends_at && Math.ceil((user.trial_ends_at - Date.now()) / 86400000) <= 7) { var daysLeft = Math.max(0, Math.ceil((user.trial_ends_at - Date.now()) / 86400000)); %>
   <div class="alert info">You're on a free trial of the <%= ent.plan.name %> plan — <%= daysLeft %> day<%= daysLeft === 1 ? '' : 's' %> left. <a href="/app/billing">Choose a plan</a></div>
 <% } else if (usage.runs >= ent.plan.runs) { %>
   <div class="alert warning">You've used all <%= ent.plan.runs %> automated emails this month. <a href="/app/billing">Upgrade to resume</a></div>

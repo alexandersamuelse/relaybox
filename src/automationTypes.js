@@ -26,6 +26,7 @@ const TYPES = {
 const TEMPLATES = [
   {
     key: 'ack', type: 'auto_reply', name: 'Support acknowledgement',
+    blurb: 'Lets every customer know you got their email and when to expect an answer.',
     config: {
       match: 'all', when: 'always', cooldown_hours: 24,
       reply_subject: 'Re: {{subject}}',
@@ -34,6 +35,7 @@ const TEMPLATES = [
   },
   {
     key: 'after_hours', type: 'auto_reply', name: 'After-hours reply',
+    blurb: 'Replies only outside your opening hours, so nobody waits overnight in silence.',
     config: {
       match: 'all', when: 'outside_hours', cooldown_hours: 12,
       hours: { start: '09:00', end: '17:00', days: [1, 2, 3, 4, 5] },
@@ -43,6 +45,7 @@ const TEMPLATES = [
   },
   {
     key: 'pricing', type: 'auto_reply', name: 'Pricing question reply',
+    blurb: 'Answers emails that mention price or cost with a link to your prices.',
     config: {
       match: 'keywords', keywords: 'price, pricing, quote, cost, how much', match_in: 'both', when: 'always', cooldown_hours: 72,
       reply_subject: 'Re: {{subject}} — our pricing',
@@ -51,6 +54,7 @@ const TEMPLATES = [
   },
   {
     key: 'contact', type: 'form_responder', name: 'Contact form thank-you',
+    blurb: "Thanks people the moment they send your website's contact form.",
     config: {
       email_field: 'email',
       reply_subject: 'Thanks for reaching out to {{company}}',
@@ -60,6 +64,7 @@ const TEMPLATES = [
   },
   {
     key: 'quote', type: 'form_responder', name: 'Quote request confirmation',
+    blurb: 'Confirms quote requests instantly and tells the customer what happens next.',
     config: {
       email_field: 'email',
       reply_subject: 'We received your quote request',
@@ -69,6 +74,7 @@ const TEMPLATES = [
   },
   {
     key: 'weekly', type: 'scheduled_email', name: 'Weekly team reminder',
+    blurb: 'A reminder to your team on the same day and time every week.',
     config: {
       frequency: 'weekly', weekday: 1, monthday: 1, time: '08:30', recipients: '',
       subject: 'Weekly reminder — {{date}}',
@@ -77,6 +83,7 @@ const TEMPLATES = [
   },
   {
     key: 'invoice', type: 'scheduled_email', name: 'Monthly invoice reminder',
+    blurb: 'A friendly monthly nudge to clients that their invoice is due.',
     config: {
       frequency: 'monthly', weekday: 1, monthday: 1, time: '10:00', recipients: '',
       subject: 'Your monthly invoice from {{company}}',

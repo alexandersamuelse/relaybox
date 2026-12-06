@@ -4,11 +4,12 @@ services:
   - type: web
     name: relaybox
     runtime: node
-    plan: starter          # a persistent disk needs a paid plan; the free plan would lose all accounts on every update
+    # No plan set: Render uses its smallest paid size, which a persistent disk needs.
+    # (The free plan has no disk and would lose all accounts on every update.)
     buildCommand: npm install --omit=dev
     startCommand: npm start
     healthCheckPath: /healthz
-    autoDeploy: true       # every push to GitHub updates the live site
+    autoDeployTrigger: commit   # every push to GitHub updates the live site
     envVars:
       - key: NODE_ENV
         value: production

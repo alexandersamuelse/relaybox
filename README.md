@@ -50,7 +50,7 @@ Loop protection: the auto-reply never answers mail that was in the inbox before 
 
 ### On Render (recommended)
 
-`render.yaml` sets everything up. In Render: **New > Blueprint**, choose this GitHub repository, click **Apply**. Render creates the web service with a 1 GB disk for the database and a generated `APP_SECRET`, and redeploys automatically on every push. The disk needs a paid plan (Starter, about $7/month plus $0.25/month for the disk); on the free plan every update would erase all accounts.
+`render.yaml` sets everything up. In Render: **New > Blueprint**, choose this GitHub repository, click **Apply**. Render creates the web service with a 1 GB disk for the database and a generated `APP_SECRET`, and redeploys automatically on every push. The disk needs a paid instance (Render's smallest paid size, about $7/month, plus $0.25/month for the disk); on the free plan every update would erase all accounts.
 
 ### Anywhere else
 
